@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.reportaseguro.app" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>ReportaSeguro</name>
+    <description>
+        App para reportar incidentes de seguridad en Arequipa
+    </description>
+    <author email="contacto@reportaseguro.com" href="https://reportaseguro.com">
+        ReportaSeguro Team
+    </author>
+    
+    <content src="index.html" />
+    
+    <!-- Configuración de acceso -->
+    <access origin="*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <allow-intent href="tel:*" />
+    <allow-intent href="sms:*" />
+    <allow-intent href="mailto:*" />
+    <allow-intent href="geo:*" />
+    
+    <!-- Configuración de navegación -->
+    <allow-navigation href="https://*/*" />
+    <allow-navigation href="http://*/*" />
+    
+    <!-- Preferencias globales -->
+    <preference name="webviewbounce" value="false" />
+    <preference name="UIWebViewBounce" value="false" />
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="android-minSdkVersion" value="19" />
+    <preference name="BackupWebStorage" value="none" />
+    <preference name="SplashMaintainAspectRatio" value="true" />
+    <preference name="FadeSplashScreenDuration" value="300" />
+    <preference name="SplashShowOnlyFirstTime" value="false" />
+    <preference name="SplashScreen" value="screen" />
+    <preference name="SplashScreenDelay" value="3000" />
+    
+    <!-- Configuración específica para Android -->
+    <platform name="android">
+        <!-- Permisos necesarios -->
+        <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+        <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+        <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+        <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+        <uses-permission android:name="android.permission.INTERNET" />
+        <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+        
+        <!-- Características requeridas -->
+        <uses-feature android:name="android.hardware.location" android:required="true" />
+        <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+        <uses-feature android:name="android.hardware.location.network" android:required="false" />
+        
+        <!-- Configuración de la app -->
+        <preference name="android-targetSdkVersion" value="30" />
+        <preference name="android-compileSdkVersion" value="30" />
+        
+        <!-- Iconos -->
+        <icon density="ldpi" src="res/icon/android/drawable-ldpi-icon.png" />
+        <icon density="mdpi" src="res/icon/android/drawable-mdpi-icon.png" />
+        <icon density="hdpi" src="res/icon/android/drawable-hdpi-icon.png" />
+        <icon density="xhdpi" src="res/icon/android/drawable-xhdpi-icon.png" />
+        <icon density="xxhdpi" src="res/icon/android/drawable-xxhdpi-icon.png" />
+        <icon density="xxxhdpi" src="res/icon/android/drawable-xxxhdpi-icon.png" />
+    </platform>
+    
+    <!-- Configuración para iOS -->
+    <platform name="ios">
+        <preference name="WKWebViewOnly" value="true" />
+        <feature name="CDVWKWebViewEngine">
+            <param name="ios-package" value="CDVWKWebViewEngine" />
+        </feature>
+        <preference name="CordovaWebViewEngine" value="CDVWKWebViewEngine" />
+        
+        <!-- Permisos iOS -->
+        <edit-config target="NSLocationWhenInUseUsageDescription" file="*-Info.plist" mode="merge">
+            <string>Esta app necesita acceso a tu ubicación para reportar incidentes de seguridad</string>
+        </edit-config>
+        <edit-config target="NSLocationAlwaysAndWhenInUseUsageDescription" file="*-Info.plist" mode="merge">
+            <string>Esta app necesita acceso a tu ubicación para reportar incidentes de seguridad</string>
+        </edit-config>
+    </platform>
+    
+    <!-- Plugins necesarios -->
+    <plugin name="cordova-plugin-geolocation" spec="^4.1.0">
+        <variable name="GEOLOCATION_USAGE_DESCRIPTION" value="Esta app necesita acceso a tu ubicación para reportar incidentes de seguridad" />
+    </plugin>
+    <plugin name="cordova-plugin-device" spec="^2.1.0" />
+    <plugin name="cordova-plugin-whitelist" spec="^1.3.5" />
+    <plugin name="cordova-plugin-statusbar" spec="^2.4.2" />
+    <plugin name="cordova-plugin-splashscreen" spec="^5.0.4" />
+    <plugin name="cordova-plugin-network-information" spec="^2.0.2" />
+</widget>

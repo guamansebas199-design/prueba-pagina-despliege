@@ -1,0 +1,52 @@
+{
+  "name": "ReportaSeguro - App de Reporte de Robos",
+  "short_name": "ReportaSeguro",
+  "description": "Plataforma para reportar incidentes de seguridad y mantener segura tu comunidad",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#667eea",
+  "theme_color": "#667eea",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["safety", "utilities", "social"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Reportar Incidente",
+      "short_name": "Reportar",
+      "description": "Crear un nuevo reporte de incidente",
+      "url": "/?tab=reportar",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Emergencias",
+      "short_name": "Emergencias",
+      "description": "Acceso rápido a números de emergencia",
+      "url": "/?tab=emergencia",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚨</text></svg>",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ]
+}

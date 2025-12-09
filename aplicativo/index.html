@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>ReportaSeguro - Reporta Robos y Mantén Segura tu Comunidad</title>
+    <meta name="description" content="Plataforma para reportar incidentes de seguridad, robos y emergencias en tu comunidad. Mapa en tiempo real, contacto directo con PNP y 911.">
+    <meta name="keywords" content="reportar robos, seguridad ciudadana, app seguridad, PNP, emergencias, mapa de robos, denuncia ciudadana">
+    <meta name="author" content="ReportaSeguro">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://reportaseguro.com/">
+    <meta property="og:title" content="ReportaSeguro - App de Reporte de Robos">
+    <meta property="og:description" content="Reporta incidentes de seguridad y ayuda a mantener segura tu comunidad">
+    <meta property="og:image" content="https://reportaseguro.com/og-image.jpg">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://reportaseguro.com/">
+    <meta property="twitter:title" content="ReportaSeguro - App de Reporte de Robos">
+    <meta property="twitter:description" content="Reporta incidentes de seguridad y ayuda a mantener segura tu comunidad">
+    <meta property="twitter:image" content="https://reportaseguro.com/twitter-image.jpg">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ReportaSeguro">
+    
+    <!-- Mobile Optimization -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    
+    <!-- Permissions Policy for Geolocation -->
+    <meta http-equiv="Permissions-Policy" content="geolocation=*">
+    
+    <!-- Security Headers -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:; geolocation 'self';">
+    
+    <!-- iOS Safari specific -->
+    <meta name="apple-touch-fullscreen" content="yes">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+    
+    <!-- Preconnect to external resources -->
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://ui-avatars.com">
+    <link rel="preconnect" href="https://nominatim.openstreetmap.org">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "ReportaSeguro",
+      "description": "Plataforma para reportar incidentes de seguridad en tu comunidad",
+      "applicationCategory": "SafetyApplication",
+      "operatingSystem": "Web",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+</head>
+<body>
+    <!-- Modal de Login -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</h2>
+            <p class="modal-subtitle">Ingresa tu nombre de usuario y contraseña</p>
+            
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" id="loginUsuarioModal" placeholder="Nombre de usuario" required>
+                </div>
+                <div class="form-group">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="loginPasswordModal" placeholder="Contraseña" required>
+                </div>
+                <button type="submit" class="btn-primary full-width">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </button>
+            </form>
+            
+            <p class="login-hint">
+                <i class="fas fa-info-circle"></i> 
+                Ingresa cualquier nombre de usuario y contraseña para acceder
+            </p>
+        </div>
+    </div>
+
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo">
+                    <i class="fas fa-shield-alt icon"></i>
+                    <h1>ReportaSeguro</h1>
+                </div>
+                <div class="user-section">
+                    <button id="loginBtn" class="btn-login" onclick="mostrarLogin()">
+                        <i class="fas fa-user"></i> Iniciar Sesión
+                    </button>
+                    <div id="userInfo" class="user-info" style="display: none;">
+                        <img id="userAvatar" class="user-avatar" src="" alt="Avatar">
+                        <span id="userName"></span>
+                        <button class="btn-logout" onclick="cerrarSesion()">
+                            <i class="fas fa-sign-out-alt"></i> Salir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Sistema de Pestañas -->
+        <div class="tabs-container">
+            <div class="container">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="inicio">
+                        <i class="fas fa-home"></i>
+                        <span>Inicio</span>
+                    </button>
+                    <button class="tab-btn" data-tab="reportar">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Reportar</span>
+                    </button>
+                    <button class="tab-btn" data-tab="mapa">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <span>Mapa</span>
+                    </button>
+                    <button class="tab-btn" data-tab="reportes-comunidad">
+                        <i class="fas fa-users"></i>
+                        <span>Comunidad</span>
+                    </button>
+                    <button class="tab-btn" data-tab="emergencia">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Emergencias</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestaña 0: Inicio -->
+        <div id="tab-inicio" class="tab-content active">
+            <section class="hero-section">
+                <div class="container">
+                    <div class="hero-content">
+                        <div class="hero-icon"><i class="fas fa-shield-alt"></i></div>
+                        <h1>Bienvenido a ReportaSeguro</h1>
+                        <p class="hero-description">
+                            Tu plataforma para reportar incidentes de seguridad y ayudar a mantener segura tu comunidad
+                        </p>
+                        
+                        <div id="loginSection" class="login-section">
+                            <h2><i class="fas fa-sign-in-alt"></i> Inicia Sesión para Comenzar</h2>
+                            <p class="login-subtitle">Ingresa tu nombre de usuario y contraseña para acceder</p>
+                            
+                            <form id="loginFormHome" class="login-form-home">
+                                <div class="form-group">
+                                    <i class="fas fa-user input-icon"></i>
+                                    <input type="text" id="loginUsuario" placeholder="Nombre de usuario" required>
+                                </div>
+                                <div class="form-group">
+                                    <i class="fas fa-lock input-icon"></i>
+                                    <input type="password" id="loginPassword" placeholder="Contraseña" required>
+                                </div>
+                                <button type="submit" class="btn-primary full-width">
+                                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                                </button>
+                            </form>
+                            
+                            <p class="login-hint">
+                                <i class="fas fa-info-circle"></i> 
+                                Ingresa cualquier nombre de usuario y contraseña para acceder
+                            </p>
+                        </div>
+                        
+                        <div id="welcomeSection" class="welcome-section" style="display: none;">
+                            <div class="welcome-card">
+                                <img id="welcomeAvatar" class="welcome-avatar" src="" alt="Avatar">
+                                <h2>¡Hola, <span id="welcomeName"></span>!</h2>
+                                <p>¿Qué deseas hacer hoy?</p>
+                                
+                                <div class="action-cards">
+                                    <div class="action-card" onclick="cambiarPestana('reportar')">
+                                        <div class="action-icon"><i class="fas fa-file-alt"></i></div>
+                                        <h3>Crear Reporte</h3>
+                                        <p>Reporta un incidente de seguridad</p>
+                                    </div>
+                                    
+                                    <div class="action-card" onclick="cambiarPestana('mapa')">
+                                        <div class="action-icon"><i class="fas fa-map-marked-alt"></i></div>
+                                        <h3>Mapa de Seguridad</h3>
+                                        <p>Visualiza zonas de peligro</p>
+                                    </div>
+                                    
+                                    <div class="action-card" onclick="cambiarPestana('reportes-comunidad')">
+                                        <div class="action-icon"><i class="fas fa-users"></i></div>
+                                        <h3>Reportes de la Comunidad</h3>
+                                        <p>Ve los reportes de otras personas</p>
+                                    </div>
+                                    
+                                    <div class="action-card emergency" onclick="cambiarPestana('emergencia')">
+                                        <div class="action-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                                        <h3>Emergencias</h3>
+                                        <p>Contacto rápido con autoridades</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="features-grid">
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fas fa-user-secret"></i></div>
+                                <h3>Seguro y Anónimo</h3>
+                                <p>Tus reportes pueden ser anónimos</p>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                                <h3>Rápido y Fácil</h3>
+                                <p>Reporta en segundos</p>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fas fa-police-box"></i></div>
+                                <h3>Contacto Directo</h3>
+                                <p>Envía reportes a la PNP</p>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon"><i class="fas fa-map-marker-alt"></i></div>
+                                <h3>Geolocalización</h3>
+                                <p>Ubicación precisa en tiempo real</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Pestaña 1: Reportar -->
+        <div id="tab-reportar" class="tab-content">
+            <section class="report-section">
+                <div class="container">
+                    <h2><i class="fas fa-file-alt"></i> Crear Nuevo Reporte</h2>
+                    <form id="reportForm" class="report-form">
+                        <div class="form-group">
+                            <label for="tipo"><i class="fas fa-list"></i> Tipo de Incidente *</label>
+                            <select id="tipo" required>
+                                <option value="">Selecciona un tipo</option>
+                                <option value="robo-vehiculo">🚗 Robo de Vehículo</option>
+                                <option value="robo-casa">🏠 Robo a Casa/Departamento</option>
+                                <option value="robo-persona">👤 Robo a Persona</option>
+                                <option value="asalto">⚠️ Asalto</option>
+                                <option value="vandalismo">🔨 Vandalismo</option>
+                                <option value="otro">📌 Otro</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fecha"><i class="fas fa-calendar"></i> Fecha del Incidente *</label>
+                            <input type="date" id="fecha" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hora"><i class="fas fa-clock"></i> Hora Aproximada *</label>
+                            <input type="time" id="hora" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="distrito"><i class="fas fa-map-marked-alt"></i> Distrito de Arequipa *</label>
+                            <select id="distrito" required onchange="actualizarSerenazgo()">
+                                <option value="">Selecciona tu distrito</option>
+                                <option value="alto-selva-alegre">Alto Selva Alegre</option>
+                                <option value="cerro-colorado">Cerro Colorado</option>
+                                <option value="characato">Characato</option>
+                                <option value="jacobo-hunter">Jacobo Hunter</option>
+                                <option value="mariano-melgar">Mariano Melgar</option>
+                                <option value="miraflores">Miraflores</option>
+                                <option value="tiabaya">Tiabaya</option>
+                                <option value="vitor">Vítor</option>
+                                <option value="sachaca">Sachaca</option>
+                                <option value="sabandia">Sabandía</option>
+                                <option value="yarabamba">Yarabamba</option>
+                                <option value="yura">Yura</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ubicacion"><i class="fas fa-map-marker-alt"></i> Dirección Específica *</label>
+                            <input type="text" id="ubicacion" placeholder="Calle, avenida, referencia específica" required>
+                            <button type="button" class="btn-secondary" onclick="obtenerUbicacionActual()">
+                                <i class="fas fa-crosshairs"></i> Usar mi ubicación actual
+                            </button>
+                            <small class="location-help">
+                                <i class="fas fa-info-circle"></i> 
+                                Si no funciona, verifica que tengas los permisos de ubicación activados en tu navegador
+                            </small>
+                        </div>
+
+                        <div id="serenazgoInfo" class="serenazgo-info" style="display: none;">
+                            <div class="serenazgo-card">
+                                <i class="fas fa-shield-alt"></i>
+                                <div class="serenazgo-details">
+                                    <h4 id="serenazgoNombre">Serenazgo</h4>
+                                    <p id="serenazgoTelefono">Número no disponible</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-globe"></i> Coordenadas (se llenan automáticamente)</label>
+                            <div class="coords-group">
+                                <input type="text" id="latitud" placeholder="Latitud" readonly>
+                                <input type="text" id="longitud" placeholder="Longitud" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="descripcion"><i class="fas fa-align-left"></i> Descripción del Incidente *</label>
+                            <textarea id="descripcion" rows="5" placeholder="Describe lo que sucedió..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contacto"><i class="fas fa-phone"></i> Contacto (Opcional)</label>
+                            <input type="text" id="contacto" placeholder="Teléfono o email (opcional)">
+                        </div>
+
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" id="anonimo">
+                            <label for="anonimo"><i class="fas fa-user-secret"></i> Reportar de forma anónima</label>
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-paper-plane"></i> Enviar Reporte
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <!-- Pestaña 2: Mapa de Seguridad -->
+        <div id="tab-mapa" class="tab-content">
+            <section class="map-section">
+                <div class="container">
+                    <h2><i class="fas fa-map-marked-alt"></i> Mapa de Seguridad</h2>
+                    <p class="map-description">Visualiza tu ubicación y las zonas con reportes de incidentes cercanos</p>
+                    
+                    <div class="map-controls">
+                        <button class="btn-secondary" onclick="obtenerUbicacionMapa()">
+                            <i class="fas fa-location-arrow"></i> Obtener Mi Ubicación
+                        </button>
+                        <button class="btn-secondary" onclick="centrarEnMiUbicacion()">
+                            <i class="fas fa-crosshairs"></i> Centrar en Mi Ubicación
+                        </button>
+                        <button class="btn-secondary" onclick="actualizarMapa()">
+                            <i class="fas fa-sync-alt"></i> Actualizar Mapa
+                        </button>
+                        <div class="location-help-map">
+                            <small>
+                                <i class="fas fa-mobile-alt"></i> 
+                                <strong>Móviles:</strong> Asegúrate de tener GPS activado y permisos de ubicación habilitados
+                            </small>
+                        </div>
+                        <select id="filtroRadio" onchange="actualizarMapa()">
+                            <option value="1">Radio: 1 km</option>
+                            <option value="2" selected>Radio: 2 km</option>
+                            <option value="5">Radio: 5 km</option>
+                            <option value="10">Radio: 10 km</option>
+                        </select>
+                        <div class="map-toggles">
+                            <label class="toggle-label">
+                                <input type="checkbox" id="mostrarZonas" checked onchange="actualizarMapa()">
+                                <span>Mostrar zonas de riesgo</span>
+                            </label>
+                            <label class="toggle-label">
+                                <input type="checkbox" id="mostrarReportes" checked onchange="actualizarMapa()">
+                                <span>Mostrar reportes</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div id="map" class="map-container"></div>
+                    
+                    <div class="map-legend">
+                        <h3><i class="fas fa-info-circle"></i> Leyenda del Mapa de Seguridad</h3>
+                        <div class="legend-section">
+                            <h4><i class="fas fa-map-marker-alt"></i> Ubicaciones</h4>
+                            <div class="legend-items">
+                                <div class="legend-item">
+                                    <i class="fas fa-map-marker-alt" style="color: #4285f4;"></i>
+                                    <span>Tu ubicación actual</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="legend-section">
+                            <h4><i class="fas fa-exclamation-triangle"></i> Reportes de Incidentes</h4>
+                            <div class="legend-items">
+                                <div class="legend-item">
+                                    <i class="fas fa-exclamation-triangle pulse-danger" style="color: #ea4335;"></i>
+                                    <span>Incidente MUY RECIENTE (últimas 24h)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <i class="fas fa-exclamation-triangle" style="color: #ff6b6b;"></i>
+                                    <span>Incidente reciente (2-3 días)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <i class="fas fa-exclamation-triangle" style="color: #fbbc04;"></i>
+                                    <span>Incidente (última semana)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <i class="fas fa-exclamation-triangle" style="color: #34a853;"></i>
+                                    <span>Otros incidentes</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="legend-section">
+                            <h4><i class="fas fa-shield-alt"></i> Zonas de Riesgo</h4>
+                            <div class="legend-items">
+                                <div class="legend-item">
+                                    <div class="risk-indicator high"></div>
+                                    <span>Zona de ALTO riesgo</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="risk-indicator medium"></div>
+                                    <span>Zona de riesgo MEDIO</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="risk-indicator low"></div>
+                                    <span>Zona de riesgo BAJO</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="legend-section">
+                            <h4><i class="fas fa-circle"></i> Áreas de Influencia</h4>
+                            <div class="legend-items">
+                                <div class="legend-item">
+                                    <div class="circle-indicator danger"></div>
+                                    <span>Zona de peligro inmediato</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="circle-indicator warning"></div>
+                                    <span>Zona de precaución</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="location-info">
+                        <h3><i class="fas fa-info-circle"></i> Información de Tu Ubicación</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <strong><i class="fas fa-compass"></i> Latitud:</strong>
+                                <span id="infoLatitud">-</span>
+                            </div>
+                            <div class="info-item">
+                                <strong><i class="fas fa-compass"></i> Longitud:</strong>
+                                <span id="infoLongitud">-</span>
+                            </div>
+                            <div class="info-item full-width">
+                                <strong><i class="fas fa-map-marker-alt"></i> Dirección:</strong>
+                                <span id="infoDireccion">Obteniendo ubicación...</span>
+                            </div>
+                            <div class="info-item">
+                                <strong><i class="fas fa-bullseye"></i> Precisión:</strong>
+                                <span id="infoPrecision">-</span>
+                            </div>
+                            <div class="info-item">
+                                <strong><i class="fas fa-clock"></i> Última actualización:</strong>
+                                <span id="infoActualizacion">-</span>
+                            </div>
+                            <div class="info-item full-width">
+                                <strong><i class="fas fa-exclamation-triangle"></i> Reportes cercanos:</strong>
+                                <span id="infoReportesCercanos">0 reportes en 2 km</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Pestaña 3: Reportes de la Comunidad -->
+        <div id="tab-reportes-comunidad" class="tab-content">
+            <section class="reports-list-section">
+                <div class="container">
+                    <h2><i class="fas fa-users"></i> Reportes de la Comunidad</h2>
+                    <p class="section-description">Visualiza todos los reportes realizados por la comunidad</p>
+                    
+                    <div class="filter-section">
+                        <select id="filtroTipoComunidad" onchange="filtrarReportesComunidad()">
+                            <option value="todos">Todos los tipos</option>
+                            <option value="robo-vehiculo">🚗 Robo de Vehículo</option>
+                            <option value="robo-casa">🏠 Robo a Casa</option>
+                            <option value="robo-persona">� Rovbo a Persona</option>
+                            <option value="asalto">⚠️ Asalto</option>
+                            <option value="vandalismo">🔨 Vandalismo</option>
+                            <option value="emergencia">🆘 Emergencias</option>
+                        </select>
+                        
+                        <select id="filtroFecha" onchange="filtrarReportesComunidad()">
+                            <option value="todos">Todas las fechas</option>
+                            <option value="hoy">Hoy</option>
+                            <option value="semana">Última semana</option>
+                            <option value="mes">Último mes</option>
+                        </select>
+                    </div>
+                    
+                    <div class="stats">
+                        <div class="stat-card">
+                            <i class="fas fa-file-alt stat-icon"></i>
+                            <h3 id="totalReportes">0</h3>
+                            <p>Reportes Totales</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-calendar-day stat-icon"></i>
+                            <h3 id="reportesHoy">0</h3>
+                            <p>Reportes Hoy</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-map-marker-alt stat-icon"></i>
+                            <h3 id="zonaActiva">-</h3>
+                            <p>Zona Más Activa</p>
+                        </div>
+                    </div>
+                    
+                    <div id="reportesComunidadList" class="reports-grid">
+                        <p class="no-reports">No hay reportes aún. Sé el primero en reportar.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Pestaña 4: Emergencias -->
+        <div id="tab-emergencia" class="tab-content">
+            <section class="emergency-section">
+                <div class="container">
+                    <h2><i class="fas fa-exclamation-triangle"></i> Contacto de Emergencia</h2>
+                    <p class="emergency-subtitle">Acceso rápido a servicios de emergencia</p>
+                    
+                    <div class="emergency-grid">
+                        <div class="emergency-card">
+                            <div class="emergency-icon"><i class="fas fa-shield-alt"></i></div>
+                            <h3>Serenazgo por Distrito</h3>
+                            <p>Cada distrito tiene su propio serenazgo</p>
+                            <button class="btn-emergency" onclick="mostrarSerenazgos()">
+                                <i class="fas fa-list"></i> Ver Números por Distrito
+                            </button>
+                        </div>
+                        
+                        <div class="emergency-card">
+                            <div class="emergency-icon"><i class="fas fa-shield-alt"></i></div>
+                            <h3>Policía Nacional del Perú</h3>
+                            <p>Línea de emergencia policial</p>
+                            <a href="tel:105" class="btn-emergency">
+                                <i class="fas fa-phone"></i> Llamar al 105
+                            </a>
+                        </div>
+                        
+                        <div class="emergency-card">
+                            <div class="emergency-icon"><i class="fas fa-siren-on"></i></div>
+                            <h3>Emergencias 911</h3>
+                            <p>Central de emergencias</p>
+                            <a href="tel:911" class="btn-emergency">
+                                <i class="fas fa-phone"></i> Llamar al 911
+                            </a>
+                        </div>
+                        
+                        <div class="emergency-card">
+                            <div class="emergency-icon"><i class="fas fa-ambulance"></i></div>
+                            <h3>SAMU</h3>
+                            <p>Servicio de Atención Móvil de Urgencia</p>
+                            <a href="tel:106" class="btn-emergency">
+                                <i class="fas fa-phone"></i> Llamar al 106
+                            </a>
+                        </div>
+                        
+                        <div class="emergency-card">
+                            <div class="emergency-icon"><i class="fas fa-fire-extinguisher"></i></div>
+                            <h3>Bomberos</h3>
+                            <p>Cuerpo General de Bomberos</p>
+                            <a href="tel:116" class="btn-emergency">
+                                <i class="fas fa-phone"></i> Llamar al 116
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="emergency-info">
+                        <h3><i class="fas fa-info-circle"></i> Información Importante</h3>
+                        <ul>
+                            <li><i class="fas fa-check"></i> Mantén la calma y habla claramente</li>
+                            <li><i class="fas fa-check"></i> Proporciona tu ubicación exacta</li>
+                            <li><i class="fas fa-check"></i> Describe la emergencia con detalles</li>
+                            <li><i class="fas fa-check"></i> No cuelgues hasta que te lo indiquen</li>
+                            <li><i class="fas fa-check"></i> Sigue las instrucciones del operador</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="whatsapp-info">
+                        <h3><i class="fab fa-whatsapp"></i> Envío Automático por WhatsApp</h3>
+                        <p>Cuando creas un reporte, ReportaSeguro lo envía automáticamente por WhatsApp al serenazgo de tu distrito.</p>
+                        <div class="whatsapp-contacts">
+                            <div class="whatsapp-contact">
+                                <i class="fas fa-shield-alt"></i>
+                                <strong>Serenazgo de Arequipa:</strong> Envío automático al número específico según tu distrito
+                            </div>
+                        </div>
+                        <p class="whatsapp-note">
+                            <i class="fas fa-info-circle"></i>
+                            Los reportes incluyen ubicación GPS, descripción detallada y datos del incidente para una respuesta rápida y localizada.
+                        </p>
+                        <p class="whatsapp-note">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <strong>Cobertura:</strong> 12 distritos de Arequipa con números funcionales verificados de serenazgo.
+                        </p>
+                        <p class="whatsapp-note">
+                            <i class="fas fa-phone"></i>
+                            <strong>Números Oficiales:</strong> Todos los números son oficiales proporcionados por las municipalidades de Arequipa.
+                        </p>
+                    </div>
+                    
+                    <div class="quick-report">
+                        <h3><i class="fas fa-bolt"></i> Reporte Rápido de Emergencia</h3>
+                        <p>Si estás en peligro inmediato, usa este botón para enviar tu ubicación a las autoridades</p>
+                        <button class="btn-panic" onclick="reporteEmergencia()">
+                            <i class="fas fa-exclamation-circle"></i> BOTÓN DE PÁNICO
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-shield-alt"></i> ReportaSeguro</h3>
+                    <p>Ayudando a crear comunidades más seguras</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Enlaces Rápidos</h4>
+                    <ul>
+                        <li><a href="#" onclick="cambiarPestana('inicio')">Inicio</a></li>
+                        <li><a href="#" onclick="cambiarPestana('reportar')">Reportar</a></li>
+                        <li><a href="#" onclick="cambiarPestana('emergencia')">Emergencias</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contacto de Emergencia</h4>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> PNP: 105</li>
+                        <li><i class="fas fa-phone"></i> Emergencias: 911</li>
+                        <li><i class="fas fa-phone"></i> SAMU: 106</li>
+                    </ul>
+                </div>
+
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 ReportaSeguro. Todos los derechos reservados.</p>
+                <p>
+                    <a href="#" onclick="alert('Términos y Condiciones')">Términos</a> | 
+                    <a href="#" onclick="alert('Política de Privacidad')">Privacidad</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+        <div class="spinner"></div>
+        <p>Cargando...</p>
+    </div>
+
+    <!-- Modal de Serenazgos -->
+    <div id="serenazgosModal" class="modal">
+        <div class="modal-content serenazgos-modal">
+            <span class="close-modal" onclick="cerrarSerenazgos()">&times;</span>
+            <h2><i class="fas fa-shield-alt"></i> Números de Serenazgo por Distrito</h2>
+            <p class="modal-subtitle">Números de WhatsApp para contacto directo con cada serenazgo distrital</p>
+            
+            <div class="serenazgos-grid" id="serenazgosGrid">
+                <!-- Se llena dinámicamente con JavaScript -->
+            </div>
+            
+            <div class="modal-footer">
+                <p><i class="fas fa-info-circle"></i> Los reportes se envían automáticamente al serenazgo correspondiente según el distrito seleccionado.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js').then(function(registration) {
+                    console.log('ServiceWorker registrado con éxito:', registration.scope);
+                }, function(err) {
+                    console.log('ServiceWorker falló:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
